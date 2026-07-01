@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASMR Memowe Litery</title>
+    <style>
+        body { margin: 0; background: #222; overflow: hidden; touch-action: none; font-family: sans-serif; }
+        .letter {
+            position: absolute;
+            font-size: 5rem;
+            color: hsl(var(--hue), 80%, 60%);
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.1s;
+            text-shadow: 0 0 10px rgba(255,255,255,0.2);
+        }
+    </style>
+</head>
+<body>
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const letters = "BOOMBAAMOMAGASUS";
+
+        function playAsmrSound(freq) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.5);
+        }
+
+        document.addEventListener('pointerdown', (e) => {
+            if (e.target.className === 'letter') return;
+            const char = letters[Math.floor(Math.random() * letters.length)];
+            const div = document.createElement('div');
+            div.className = 'letter';
+            div.innerText = char;
+            div.style.left = e.clientX - 25 + 'px';
+            div.style.top = e.clientY - 25 + 'px';
+            div.style.setProperty('--hue', Math.random() * 360);
+            document.body.appendChild(div);
+
+            let isDragging = false;
+            div.onpointerdown = (e) => {
+                isDragging = true;
+                div.setPointerCapture(e.pointerId);
+                playAsmrSound(200 + Math.random() * 300);
+            };
+
+            div.onpointermove = (e) => {
+                if (!isDragging) return;
+                div.style.left = e.clientX - 25 + 'px';
+                div.style.top = e.clientY - 25 + 'px';
+                // Efekt "rozciągania"
+                div.style.transform = `scale(${1 + Math.abs(e.movementX)/20})`;
+            };
+
+            div.onpointerup = () => {
+                isDragging = false;
+                div.style.transform = 'scale(1)';
+            };
+        });
+    </script>
+</body>
+</html>
